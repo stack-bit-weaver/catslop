@@ -2,12 +2,18 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
     <link
       rel="icon"
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231b2733'/%3E%3Cpath d='M8 12l2-6 4 4h4l4-4 2 6c1.5 2 2 4.5 1.5 7.5-.7 4-4.2 6.5-9.5 6.5s-8.8-2.5-9.5-6.5C6 16.5 6.5 14 8 12z' fill='%23f28c4b'/%3E%3Ccircle cx='12.5' cy='17' r='1.6' fill='%231b2733'/%3E%3Ccircle cx='19.5' cy='17' r='1.6' fill='%231b2733'/%3E%3Cpath d='M14.5 20.5h3l-1.5 1.8z' fill='%231b2733'/%3E%3C/svg%3E"
     />
-    <title>Pounce — 3D Cat Sandbox</title>
+    <link
+      rel="preload"
+      href="./models/tabby.glb"
+      as="fetch"
+      crossorigin
+    />
+    <title>Cat Slop — 3D Cat Sandbox</title>
     <style>
       * {
         box-sizing: border-box;
@@ -17,35 +23,63 @@
         margin: 0;
         height: 100%;
         overflow: hidden;
+        overscroll-behavior: none;
         background: #1b1a18;
         font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
         color: #f3efe8;
+        -webkit-user-select: none;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
       }
       #canvas-wrap {
         position: fixed;
         inset: 0;
+        touch-action: none;
+      }
+      #loading-pill {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        background: #14202be6;
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        border-radius: 999px;
+        padding: 9px 18px;
+        font-size: 13px;
+        font-weight: 600;
+        color: #ffdfbe;
+        box-shadow: 0 8px 28px rgba(10, 14, 22, 0.35);
+        pointer-events: none;
+        transition: opacity 0.25s ease;
+        z-index: 20;
+      }
+      #loading-pill.done {
+        opacity: 0;
       }
       #hud {
         position: fixed;
-        top: 12px;
-        left: 12px;
+        top: max(12px, env(safe-area-inset-top));
+        left: max(12px, env(safe-area-inset-left));
         width: 244px;
-        max-height: calc(100% - 88px);
+        max-width: calc(100vw - 24px);
+        max-height: calc(100% - 110px);
         overflow: auto;
         background: #14202be3;
         backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
         border: 1px solid rgba(255, 255, 255, 0.12);
         border-radius: 18px;
-        padding: 12px;
+        padding: 10px 12px;
         font-size: 12.5px;
         line-height: 1.4;
         user-select: none;
         box-shadow: 0 6px 22px #18213226;
       }
       #hud h1 {
-        margin: 0 0 10px 4px;
+        margin: 0 0 2px 4px;
         font:
-          italic bold 23px Georgia,
+          italic bold 22px Georgia,
           serif;
         letter-spacing: 0.01em;
         display: flex;
@@ -211,29 +245,88 @@
         background: #ffce98;
         color: #222c36;
       }
-      @media (max-width: 640px) {
-        #hint {
+      #hint .touch-only {
+        display: none;
+      }
+      @media (pointer: coarse), (max-width: 640px) {
+        #hint .desk-only {
           display: none;
         }
+        #hint .touch-only {
+          display: inline;
+        }
+      }
+      @media (max-height: 460px) {
+        #hud {
+          padding: 6px 10px;
+          border-radius: 13px;
+        }
+        #hud h1 {
+          font-size: 17px;
+        }
         #dock {
-          bottom: 10px;
+          bottom: max(22px, calc(env(safe-area-inset-bottom) + 18px));
+          padding: 4px 8px;
+        }
+        #dock button {
+          padding: 5px 10px;
+          font-size: 11.5px;
+        }
+        #hint {
+          bottom: max(3px, env(safe-area-inset-bottom));
+          font-size: 10px;
+        }
+      }
+      @media (max-width: 640px) {
+        #hud {
+          width: auto;
+          min-width: 196px;
+          padding: 8px 11px;
+          border-radius: 14px;
+        }
+        #hud:has([aria-expanded='true']) {
+          width: min(296px, calc(100vw - 20px));
+        }
+        #hud h1 {
+          font-size: 19px;
+          gap: 10px;
+        }
+        #dock {
+          bottom: max(28px, calc(env(safe-area-inset-bottom) + 22px));
+          width: calc(100vw - 16px);
+          max-width: 410px;
+          flex-wrap: wrap;
+          justify-content: center;
+          border-radius: 20px;
+          padding: 7px 8px;
+          gap: 6px;
+          overflow: visible;
+        }
+        #dock .sep {
+          display: none;
+        }
+        #dock button {
+          padding: 8px 12px;
+          font-size: 12.5px;
+          min-height: 35px;
+        }
+        #hint {
+          bottom: max(5px, env(safe-area-inset-bottom));
+          font-size: 10.5px;
+          padding: 2px 10px;
         }
       }
     </style>
-    <script type="module" crossorigin src="./assets/index-Ci8WHxHg.js"></script>
-    <link rel="modulepreload" crossorigin href="./assets/three-core-D4Y8iQ27.js">
-    <link rel="modulepreload" crossorigin href="./assets/three-renderer-Bga8zxYN.js">
+    <script type="module" crossorigin src="./assets/index-D_JXv0Qd.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/three-core-DWkhwh3M.js">
+    <link rel="modulepreload" crossorigin href="./assets/three-renderer-DM2igTm7.js">
+      <link rel="preload" href="./assets/rapier_wasm3d_bg-C6GCbKVJ.wasm" as="fetch" crossorigin />
   </head>
   <body>
     <div id="canvas-wrap"></div>
+    <div id="loading-pill">Waking up the cats…</div>
     <div id="hud">
-      <h1>Pounce <button id="panel" aria-expanded="false" aria-controls="settings">Controls ⌄</button></h1>
-
-      <div class="room-bar" role="group" aria-label="Room">
-        <button id="btn-room-studio" data-room="studio" class="active">Studio</button>
-        <button id="btn-room-loft" data-room="loft">Loft</button>
-        <button id="btn-room-bedroom" data-room="bedroom">Bedroom</button>
-      </div>
+      <h1>Cat Slop <button id="panel" aria-expanded="false" aria-controls="settings">Controls ⌄</button></h1>
 
       <div id="settings" hidden>
         <div class="row">
@@ -278,8 +371,8 @@
     </div>
 
     <div id="dock" role="toolbar" aria-label="Play tools">
-      <button id="btn-laser" title="Click anywhere to toggle laser on/off (L)">Laser Off</button>
-      <button id="btn-toss" title="Click room to toss a bouncy ball (B)">Toss Ball</button>
+      <button id="btn-laser" title="Hold & drag in room for laser, or click here to lock on (L)">Laser</button>
+      <button id="btn-toss" title="Tap/click room to toss a bouncy ball (B)">Toss Ball</button>
       <span class="sep"></span>
       <button id="btn-mouse" title="Release living articulated Mouse (M)">Mouse</button>
       <button id="btn-bird" title="Release perching Songbird">Bird</button>
@@ -291,6 +384,9 @@
       <button id="btn-reset-props" title="Clean spills, shards & restore room (R)">Clean</button>
     </div>
 
-    <div id="hint">Click to toggle laser · Shift = aim under tables · Right-drag = orbit · Space = pause</div>
+    <div id="hint">
+      <span class="desk-only">Drag for laser · Right-drag = orbit · Scroll = zoom · Space = pause</span>
+      <span class="touch-only">Drag for laser · 2 fingers = orbit &amp; zoom</span>
+    </div>
   </body>
 </html>
