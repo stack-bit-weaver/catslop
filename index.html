@@ -57,11 +57,22 @@
       #loading-pill.done {
         opacity: 0;
       }
+      #call-label {
+        position: fixed;
+        transform: translate(-50%,-100%);
+        padding: 4px 9px;
+        border-radius: 8px;
+        background: #191b1beb;
+        color: #ffe8c2;
+        font: 600 12px system-ui;
+        white-space: nowrap;
+        pointer-events: none;
+      }
       #hud {
         position: fixed;
         top: max(12px, env(safe-area-inset-top));
         left: max(12px, env(safe-area-inset-left));
-        width: 244px;
+        width: 306px;
         max-width: calc(100vw - 24px);
         max-height: calc(100% - 110px);
         overflow: auto;
@@ -76,7 +87,10 @@
         user-select: none;
         box-shadow: 0 6px 22px #18213226;
       }
+      #room-switch { font-size: 12px; padding: 5px 9px; color: #ffdaa6; }
       #hud h1 {
+        white-space: nowrap;
+        gap: 6px;
         margin: 0 0 2px 4px;
         font:
           italic bold 22px Georgia,
@@ -158,7 +172,11 @@
         color: #c8c0b4;
         white-space: pre-line;
       }
+      summary { cursor:pointer; color:#ddcbb8; font-size:12px }
+      #pack-size { width: 88px; border-radius: 8px; padding: 6px; color:white; background:#ffffff14; border:1px solid #ffffff44 }
       #cat-list {
+        max-height: 24vh;
+        overflow-y: auto;
         margin-top: 6px;
         display: flex;
         flex-direction: column;
@@ -231,7 +249,7 @@
         white-space: nowrap;
       }
       #hud:has([aria-expanded='true']) {
-        width: 282px;
+        width: 306px;
       }
       #panel {
         border: 0;
@@ -317,23 +335,32 @@
         }
       }
     </style>
-    <script type="module" crossorigin src="./assets/index-D_JXv0Qd.js"></script>
-    <link rel="modulepreload" crossorigin href="./assets/three-core-DWkhwh3M.js">
-    <link rel="modulepreload" crossorigin href="./assets/three-renderer-DM2igTm7.js">
+    <script type="module" crossorigin src="./assets/index-D6iIHMI5.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/three-core-EFcwVQei.js">
+    <link rel="modulepreload" crossorigin href="./assets/three-renderer-DEclpkvf.js">
       <link rel="preload" href="./assets/rapier_wasm3d_bg-C6GCbKVJ.wasm" as="fetch" crossorigin />
   </head>
   <body>
     <div id="canvas-wrap"></div>
     <div id="loading-pill">Waking up the cats…</div>
+    <div id="call-label" hidden></div>
     <div id="hud">
-      <h1>Cat Slop <button id="panel" aria-expanded="false" aria-controls="settings">Controls ⌄</button></h1>
+      <h1>Cat Slop <button id="room-switch" title="Switch room and reset play"></button><button id="panel" aria-expanded="false" aria-controls="settings">Controls ⌄</button></h1>
 
       <div id="settings" hidden>
         <div class="row">
           <label for="cat-count">Cats: <strong id="cat-count-val">3</strong></label>
-          <input id="cat-count" type="range" min="1" max="6" value="3" />
+          <input id="cat-count" type="range" min="1" max="12" value="3" />
         </div>
 
+        <details>
+          <summary>Stress test</summary>
+          <form id="stress" class="row">
+            <input aria-label="Custom cat count" id="pack-size" type="number" min="1" step="1" value="12" required />
+            <button>Spawn pack</button>
+          </form>
+          Large packs can freeze this tab.
+        </details>
         <div class="row">
           <label for="stupidity">Mischief: <strong id="stupidity-val">100%</strong></label>
           <input id="stupidity" type="range" min="0" max="200" value="100" />
@@ -362,6 +389,8 @@
           <button id="btn-follow">Follow Cat</button>
           <button id="btn-routes">Routes</button>
           <button id="btn-navmesh">NavMesh</button>
+          <button id="btn-laundry">Laundry view</button>
+          <button id="btn-calls" aria-pressed="false">Show caller</button>
           <button id="btn-portals">Portals</button>
         </div>
 
